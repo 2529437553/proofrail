@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://proofrail.local/schemas/output-manifest.schema.json",
+  "title": "ProofRail attested branch output manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_id",
+    "run_id",
+    "run_nonce",
+    "contract_digest",
+    "candidate_digest",
+    "agent_id",
+    "role",
+    "branch_attempt",
+    "environment_digest",
+    "status",
+    "evidence_bindings",
+    "finding_bindings",
+    "challenge_bindings",
+    "input_manifest_digests",
+    "manifest_digest",
+    "manifest_mac"
+  ],
+  "properties": {
+    "manifest_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "run_nonce": {"type": "string", "minLength": 32},
+    "contract_digest": {"$ref": "#/$defs/sha256"},
+    "candidate_digest": {"$ref": "#/$defs/sha256"},
+    "agent_id": {"type": "string", "minLength": 1},
+    "role": {"enum": ["whitebox", "journey", "challenger"]},
+    "branch_attempt": {"type": "integer", "minimum": 1},
+    "environment_digest": {"$ref": "#/$defs/sha256"},
+    "status": {"enum": ["complete", "incomplete", "environment_error"]},
+    "evidence_bindings": {"$ref": "#/$defs/bindings"},
+    "finding_bindings": {"$ref": "#/$defs/bindings"},
+    "challenge_bindings": {"$ref": "#/$defs/bindings"},
+    "input_manifest_digests": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/sha256"}
+    },
+    "manifest_digest": {"$ref": "#/$defs/sha256"},
+    "manifest_mac": {
+      "type": "string",
+      "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record_id", "record_digest"],
+        "properties": {
+          "record_id": {"type": "string", "minLength": 1},
+          "record_digest": {"$ref": "#/$defs/sha256"}
+        }
+      }
+    }
+  }
+}

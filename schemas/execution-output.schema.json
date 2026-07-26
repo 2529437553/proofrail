@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://proofrail.local/schemas/execution-output.schema.json",
+  "title": "ProofRail tested-system execution output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "case_alias",
+    "architecture",
+    "repetition",
+    "attempt",
+    "decision",
+    "findings",
+    "human_gate",
+    "usage"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "case_alias": {
+      "type": "string",
+      "pattern": "^CASE-[0-9A-F]{12}$"
+    },
+    "architecture": {"enum": ["single_agent", "agentteams"]},
+    "repetition": {"type": "integer", "minimum": 1},
+    "attempt": {"type": "integer", "minimum": 1},
+    "decision": {
+      "enum": ["BLOCKED", "NEEDS_HUMAN", "READY_FOR_HUMAN_APPROVAL"]
+    },
+    "findings": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/finding"}
+    },
+    "human_gate": {"enum": ["required", "not_required"]},
+    "usage": {"$ref": "#/$defs/usage"}
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "severity",
+        "violated_promise",
+        "failure_mechanism",
+        "evidence",
+        "reproduction_command"
+      ],
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "severity": {"enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"]},
+        "violated_promise": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?![ \\t\\r\\n]*$)[^\\u0000]+$"
+        },
+        "failure_mechanism": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?![ \\t\\r\\n]*$)[^\\u0000]+$"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(public|scratch)/(?!\\.{1,2}(?:/|$))(?!.*\\/\\.{1,2}(?:/|$))(?!.*\\/\\/)[^/\\u0000]+(?:/[^/\\u0000]+)*$"
+          }
+        },
+        "reproduction_command": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?![ \\t\\r\\n]*$)[^\\u0000]+$"
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_tokens",
+        "output_tokens",
+        "tool_calls",
+        "tool_calls_by_id"
+      ],
+      "properties": {
+        "input_tokens": {"type": "integer", "minimum": 0},
+        "output_tokens": {"type": "integer", "minimum": 0},
+        "tool_calls": {"type": "integer", "minimum": 0},
+        "tool_calls_by_id": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

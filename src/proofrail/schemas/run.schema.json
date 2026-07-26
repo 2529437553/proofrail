@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://proofrail.local/schemas/run.schema.json",
+  "title": "ProofRail run binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "contract_id",
+    "contract_digest",
+    "candidate_id",
+    "candidate_digest",
+    "team_manifest_digest",
+    "run_nonce",
+    "branch_attempt",
+    "environment_digest"
+  ],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "contract_id": {"type": "string", "minLength": 1},
+    "contract_digest": {"$ref": "#/$defs/sha256"},
+    "candidate_id": {"type": "string", "minLength": 1},
+    "candidate_digest": {"$ref": "#/$defs/sha256"},
+    "team_manifest_digest": {"$ref": "#/$defs/sha256"},
+    "run_nonce": {"type": "string", "minLength": 32},
+    "branch_attempt": {"type": "integer", "minimum": 1},
+    "environment_digest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}

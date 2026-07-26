@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://proofrail.local/schemas/contract.schema.json",
+  "title": "ProofRail acceptance contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_id",
+    "contract_digest",
+    "approved",
+    "unresolved_ambiguities",
+    "criteria",
+    "probes"
+  ],
+  "properties": {
+    "contract_id": {"type": "string", "minLength": 1},
+    "contract_digest": {"$ref": "#/$defs/sha256"},
+    "approved": {"type": "boolean"},
+    "unresolved_ambiguities": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "criterion_id",
+          "statement",
+          "severity_on_fail",
+          "evidence_requirements",
+          "mandatory"
+        ],
+        "properties": {
+          "criterion_id": {"type": "string", "minLength": 1},
+          "statement": {"type": "string", "minLength": 1},
+          "severity_on_fail": {
+            "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+          },
+          "evidence_requirements": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["verifier", "kinds", "probe_ids"],
+              "properties": {
+                "verifier": {"enum": ["whitebox", "journey"]},
+                "kinds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {"type": "string", "minLength": 1}
+                },
+                "probe_ids": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {"type": "string", "minLength": 1}
+                }
+              }
+            }
+          },
+          "mandatory": {"type": "boolean"}
+        }
+      }
+    },
+    "probes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/probe"}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "probe_id",
+        "criterion_id",
+        "verifier_role",
+        "evidence_kind",
+        "runner_id",
+        "runner_version",
+        "runner_binary_digest",
+        "argv",
+        "cwd_rel",
+        "timeout_seconds",
+        "environment_policy_digest",
+        "input_bindings",
+        "comparator",
+        "required_artifact_kinds"
+      ],
+      "properties": {
+        "probe_id": {"type": "string", "minLength": 1},
+        "criterion_id": {"type": "string", "minLength": 1},
+        "verifier_role": {"enum": ["whitebox", "journey"]},
+        "evidence_kind": {"type": "string", "minLength": 1},
+        "runner_id": {"type": "string", "minLength": 1},
+        "runner_version": {"type": "string", "minLength": 1},
+        "runner_binary_digest": {"$ref": "#/$defs/sha256"},
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "cwd_rel": {"type": "string", "minLength": 1},
+        "timeout_seconds": {"type": "integer", "minimum": 1},
+        "environment_policy_digest": {"$ref": "#/$defs/sha256"},
+        "input_bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "content_digest"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "content_digest": {"$ref": "#/$defs/sha256"}
+            }
+          }
+        },
+        "comparator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "measurement_name",
+            "operator",
+            "expected_type",
+            "expected_value"
+          ],
+          "properties": {
+            "measurement_name": {"type": "string", "minLength": 1},
+            "operator": {"enum": ["equals", "integer_lte", "integer_gte"]},
+            "expected_type": {"enum": ["boolean", "integer", "string", "digest"]},
+            "expected_value": {"type": ["string", "integer", "boolean"]}
+          }
+        },
+        "required_artifact_kinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

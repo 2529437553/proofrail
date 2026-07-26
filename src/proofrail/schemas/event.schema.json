@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://proofrail.local/schemas/event.schema.json",
+  "title": "ProofRail attested event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "event_type",
+    "run_id",
+    "run_nonce",
+    "contract_digest",
+    "candidate_digest",
+    "actor_id",
+    "actor_role",
+    "status",
+    "previous_event_hash",
+    "actor_mac",
+    "event_hash"
+  ],
+  "properties": {
+    "seq": {"type": "integer", "minimum": 1},
+    "event_type": {
+      "enum": [
+        "candidate_sealed",
+        "whitebox_completed",
+        "journey_completed",
+        "challenge_completed",
+        "environment_error"
+      ]
+    },
+    "run_id": {"type": "string", "minLength": 1},
+    "run_nonce": {"type": "string", "minLength": 32},
+    "contract_digest": {"$ref": "#/$defs/sha256"},
+    "candidate_digest": {"$ref": "#/$defs/sha256"},
+    "actor_id": {"type": "string", "minLength": 1},
+    "actor_role": {
+      "enum": ["manager", "contract", "whitebox", "journey", "challenger"]
+    },
+    "status": {"type": "string", "minLength": 1},
+    "previous_event_hash": {"$ref": "#/$defs/sha256"},
+    "actor_mac": {"type": "string", "pattern": "^hmac-sha256:[0-9a-f]{64}$"},
+    "event_hash": {"$ref": "#/$defs/sha256"},
+    "output_manifest_digest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}

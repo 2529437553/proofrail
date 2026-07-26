@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://proofrail.local/schemas/result.schema.json",
+  "title": "ProofRail gate result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "gate_id",
+    "run_id",
+    "run_nonce",
+    "contract_digest",
+    "candidate_digest",
+    "evidence_digest",
+    "output_manifest_digests",
+    "outcome",
+    "reason_codes",
+    "blocking_findings",
+    "missing_criteria",
+    "invalid_evidence",
+    "result_digest",
+    "result_mac"
+  ],
+  "properties": {
+    "gate_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "run_nonce": {"type": "string", "minLength": 32},
+    "contract_digest": {"$ref": "#/$defs/sha256"},
+    "candidate_digest": {"$ref": "#/$defs/sha256"},
+    "evidence_digest": {"$ref": "#/$defs/sha256"},
+    "output_manifest_digests": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/sha256"}
+    },
+    "outcome": {
+      "enum": ["BLOCKED", "NEEDS_HUMAN", "READY_FOR_HUMAN_APPROVAL"]
+    },
+    "reason_codes": {"type": "array", "items": {"type": "string"}},
+    "blocking_findings": {"type": "array", "items": {"type": "string"}},
+    "missing_criteria": {"type": "array", "items": {"type": "string"}},
+    "invalid_evidence": {"type": "array", "items": {"type": "string"}},
+    "result_digest": {"$ref": "#/$defs/sha256"},
+    "result_mac": {
+      "type": "string",
+      "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}
