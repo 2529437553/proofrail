@@ -1,0 +1,48 @@
+name: Feature request
+description: Propose a concrete evidence-gating use case or improvement
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The most useful requests describe a real gate decision, its evidence,
+        and the failure that should be prevented.
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use case
+      description: What deliverable or agent action needs a gate, and who decides?
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Failure to prevent
+      description: What can escape today, and what is its practical cost?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Required evidence
+      description: What deterministic observations would justify the decision?
+    validations:
+      required: true
+  - type: textarea
+    id: minimal_change
+    attributes:
+      label: Smallest useful change
+      description: Describe the narrowest API, example, or integration needed.
+    validations:
+      required: true
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Boundaries
+      options:
+        - label: This request does not assume that a model-authored PASS is trusted evidence.
+          required: true
+        - label: I have not included secrets, customer data, or private evidence.
+          required: true
