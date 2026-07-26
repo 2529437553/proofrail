@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a reproducible ProofRail defect or regression
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve ProofRail. Do not include credentials,
+        customer data, private evidence, or machine-local paths.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Provide the package version or full commit SHA.
+      placeholder: 0.1.0 or 1926f11...
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Linux
+        - macOS
+        - Other or unverified
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: List exact, privacy-safe steps and synthetic inputs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include reason codes and sanitized output where useful.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: I removed secrets, personal data, private evidence, and local paths.
+          required: true
+        - label: This is not a security vulnerability requiring private reporting.
+          required: true

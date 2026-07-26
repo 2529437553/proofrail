@@ -1,5 +1,7 @@
 # ProofRail
 
+[![CI](https://github.com/2529437553/proofrail/actions/workflows/ci.yml/badge.svg)](https://github.com/2529437553/proofrail/actions/workflows/ci.yml)
+
 ProofRail is an experimental, provider-neutral evidence gate for AI-generated
 deliverables and agent actions.
 
@@ -57,12 +59,48 @@ flowchart LR
 - blinded benchmark materialization and deterministic scoring;
 - JSON Schemas for the external record formats.
 
-The public core has no third-party runtime dependency and currently passes 100
+The public core has no third-party runtime dependency and currently passes 101
 offline unit tests.
 
-## Quick start
+## Five-minute gate
 
-Requirements: Python 3.11 or newer.
+Requirements: macOS or Linux, Git, and Python 3.11 or newer. The current
+single-use nonce registry relies on Unix `fcntl`; Windows support has not yet
+been verified.
+
+```bash
+git clone https://github.com/2529437553/proofrail.git
+cd proofrail
+PYTHONPATH=src python3 examples/five_minute_gate.py
+```
+
+Expected terminal sequence:
+
+```text
+1. Clean candidate: READY_FOR_HUMAN_APPROVAL
+2. Introduce local-path leak: BLOCKED
+3. Correct candidate: READY_FOR_HUMAN_APPROVAL
+```
+
+The example creates only synthetic, throwaway data. It binds a candidate,
+contract, two verifier branches, signed evidence, manifests, events, and a
+single-use nonce; verifies every signed gate result; and deletes its temporary
+state. It makes no model/provider call and performs no release or external
+mutation. Its fixed public demo keys illustrate integrity checks only and are
+not production credentials.
+
+The middle run deliberately introduces a synthetic local user path and is
+blocked with `MANDATORY_PROBE_FAILED`. The corrected candidate uses a fresh
+snapshot, contract approval, evidence set, and nonce. Even after recovery,
+`READY_FOR_HUMAN_APPROVAL` still requires an independent human decision.
+
+For machine-readable output:
+
+```bash
+PYTHONPATH=src python3 examples/five_minute_gate.py --json
+```
+
+## Development setup
 
 ```bash
 python3 -m venv .venv
@@ -71,9 +109,10 @@ python -m pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-The tests are executable examples of the complete contract, snapshot,
-attestation, evidence, challenge, and gate flows. Start with:
+The tests contain more exhaustive contract, snapshot, attestation, evidence,
+challenge, and gate flows. Start with:
 
+- `tests/test_five_minute_example.py`
 - `tests/test_gate.py`
 - `tests/test_execution.py`
 - `tests/test_snapshot.py`
@@ -146,4 +185,5 @@ authorities are genuinely separated.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md).
